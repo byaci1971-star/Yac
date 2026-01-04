@@ -1,0 +1,203 @@
+{
+  "brand_identity": {
+    "name": "Assistant IA Médical",
+    "archetype": "Organic & Earthy (Trust) + Electric (Future)",
+    "vibe": "Clinical Precision meets AI Intelligence. Clean, sterile, but warm and reassuring.",
+    "principles": [
+      "Clarity is Safety: Information must be legible at a glance.",
+      "AI as a Partner: The AI interface should feel distinct, like a conversation, not a command line.",
+      "Calm Efficiency: Use whitespace to reduce cognitive load for stressed medical staff."
+    ]
+  },
+  "typography": {
+    "headings": {
+      "family": "Manrope, sans-serif",
+      "weights": ["600", "700"],
+      "usage": "Use for all page titles, card headers, and modal titles.",
+      "letter_spacing": "tracking-tight"
+    },
+    "body": {
+      "family": "IBM Plex Sans, sans-serif",
+      "weights": ["400", "500"],
+      "usage": "Use for all standard text, data tables, and inputs.",
+      "letter_spacing": "tracking-normal"
+    },
+    "mono": {
+      "family": "JetBrains Mono, monospace",
+      "usage": "Use for medical codes (ICD-10), IDs, and raw data."
+    },
+    "import_url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+  },
+  "colors": {
+    "light_mode": {
+      "background": "#F8FAFC",
+      "foreground": "#0F172A",
+      "card": "#FFFFFF",
+      "card_foreground": "#1E293B",
+      "primary": "#0F766E",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#E0E7FF",
+      "secondary_foreground": "#3730A3",
+      "muted": "#F1F5F9",
+      "muted_foreground": "#64748B",
+      "accent": "#F0FDFA",
+      "accent_foreground": "#0F766E",
+      "border": "#E2E8F0"
+    },
+    "dark_mode": {
+      "background": "#0F172A",
+      "foreground": "#F8FAFC",
+      "card": "#1E293B",
+      "card_foreground": "#F8FAFC",
+      "primary": "#2DD4BF",
+      "primary_foreground": "#0F172A",
+      "secondary": "#312E81",
+      "secondary_foreground": "#E0E7FF",
+      "muted": "#1E293B",
+      "muted_foreground": "#94A3B8",
+      "accent": "#134E4A",
+      "accent_foreground": "#2DD4BF",
+      "border": "#334155"
+    },
+    "semantic": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6",
+      "ai_glow": "#8B5CF6"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": {
+      "sidebar": "backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-r border-slate-200/50 dark:border-slate-800/50",
+      "modal": "backdrop-blur-2xl bg-white/90 dark:bg-slate-900/90 shadow-2xl"
+    },
+    "shadows": {
+      "card": "shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-shadow duration-300",
+      "floating": "shadow-[0_12px_40px_rgba(0,0,0,0.12)]"
+    },
+    "borders": {
+      "default": "border border-slate-200 dark:border-slate-800",
+      "active": "border-teal-500 ring-2 ring-teal-500/20"
+    }
+  },
+  "layout_strategy": {
+    "type": "Dashboard / Admin Panel",
+    "grid_system": "Mode B: The Control Room",
+    "spacing": "Generous padding (p-6 to p-8) inside cards to prevent 'spreadsheet fatigue'.",
+    "sidebar": {
+      "width": "w-64",
+      "behavior": "Fixed left, collapsible on mobile.",
+      "style": "Glassmorphic or Solid Slate-900 in dark mode."
+    },
+    "container": {
+      "max_width": "max-w-7xl mx-auto",
+      "padding": "px-4 sm:px-6 lg:px-8 py-8"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm rounded-md px-4 py-2 font-medium transition-all active:scale-95",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md px-4 py-2 font-medium",
+      "ghost": "hover:bg-accent hover:text-accent-foreground rounded-md px-4 py-2"
+    },
+    "cards": {
+      "base": "bg-card text-card-foreground rounded-xl border shadow-sm p-6",
+      "interactive": "cursor-pointer hover:border-primary/50 transition-colors"
+    },
+    "inputs": {
+      "base": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    },
+    "badges": {
+      "base": "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+      "success": "border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100",
+      "warning": "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100"
+    }
+  },
+  "motion": {
+    "library": "framer-motion",
+    "install_command": "yarn add framer-motion",
+    "transitions": {
+      "default": { "duration": 0.2, "ease": "easeInOut" },
+      "spring": { "type": "spring", "stiffness": 300, "damping": 30 }
+    },
+    "variants": {
+      "fadeIn": {
+        "initial": { "opacity": 0, "y": 10 },
+        "animate": { "opacity": 1, "y": 0 },
+        "exit": { "opacity": 0, "y": -10 }
+      }
+    }
+  },
+  "assets": {
+    "images": {
+      "login_hero": {
+        "url": "https://images.unsplash.com/photo-1764258057610-be7ca21a0978?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Abstract Medical AI Technology",
+        "usage": "Background for Login/Register pages with overlay."
+      },
+      "dashboard_banner": {
+        "url": "https://images.unsplash.com/photo-1642345999308-a9226c78b9ce?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Medical Team Discussion",
+        "usage": "Hero section of the dashboard or 'About' widget."
+      },
+      "doctor_profile": {
+        "url": "https://images.pexels.com/photos/5452291/pexels-photo-5452291.jpeg",
+        "alt": "Doctor using tablet",
+        "usage": "Placeholder for user profile or 'Welcome' card."
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "mapping": {
+        "dashboard": "LayoutDashboard",
+        "assistant": "Bot",
+        "documents": "FileText",
+        "settings": "Settings",
+        "users": "Users",
+        "logout": "LogOut",
+        "search": "Search",
+        "bell": "Bell",
+        "menu": "Menu",
+        "moon": "Moon",
+        "sun": "Sun"
+      }
+    }
+  },
+  "accessibility": {
+    "rules": [
+      "Ensure 4.5:1 contrast ratio for normal text.",
+      "Use semantic HTML (main, nav, aside, section).",
+      "All interactive elements must have :focus-visible styles.",
+      "Support keyboard navigation for all menus and modals."
+    ]
+  },
+  "instructions_to_main_agent": {
+    "setup": [
+      "Install framer-motion: `yarn add framer-motion`",
+      "Ensure tailwind.config.js has the custom colors defined in the 'colors' section above.",
+      "Create a 'Layout' component that handles the Sidebar and Header structure."
+    ],
+    "implementation_rules": [
+      "Use the 'Manrope' font for all headings.",
+      "Use 'IBM Plex Sans' for body text.",
+      "Implement the Dark/Light mode toggle using the 'next-themes' library (already installed).",
+      "Translate all UI text to French (e.g., 'Dashboard' -> 'Tableau de bord', 'Settings' -> 'Paramètres').",
+      "Use the provided image URLs for the respective sections.",
+      "Do NOT use gradients for backgrounds, use solid colors or subtle noise textures.",
+      "Ensure the Sidebar is collapsible on mobile screens."
+    ]
+  },
+  "universal_guidelines": {
+    "do_not": [
+      "Do not use generic 'Inter' font.",
+      "Do not use pure black (#000000) or pure white (#FFFFFF) for large backgrounds.",
+      "Do not clutter the interface; prioritize whitespace."
+    ],
+    "do": [
+      "Use 'sonner' for toast notifications.",
+      "Use 'lucide-react' for icons.",
+      "Add 'data-testid' to all interactive elements."
+    ]
+  }
+}
