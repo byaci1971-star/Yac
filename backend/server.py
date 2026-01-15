@@ -109,6 +109,31 @@ class SuggestionResponse(BaseModel):
     key_points: Optional[List[str]] = None
     related_documents: Optional[List[str]] = None
 
+# Chat Models
+class ChatMessage(BaseModel):
+    role: str  # "user" or "assistant"
+    content: str
+    file_name: Optional[str] = None
+    file_type: Optional[str] = None
+    timestamp: str
+
+class ChatMessageCreate(BaseModel):
+    content: str
+
+class ChatConversation(BaseModel):
+    id: str
+    user_id: str
+    title: str
+    messages: List[ChatMessage]
+    created_at: str
+    updated_at: str
+
+class ChatResponse(BaseModel):
+    id: str
+    conversation_id: str
+    message: ChatMessage
+    ai_response: ChatMessage
+
 # ============== AUTH HELPERS ==============
 
 def hash_password(password: str) -> str:
