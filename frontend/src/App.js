@@ -7,6 +7,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { AssistantPage } from "./pages/AssistantPage";
+import { ChatPage } from "./pages/ChatPage";
 import { DocumentsPage } from "./pages/DocumentsPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
 import { UsersPage } from "./pages/UsersPage";
