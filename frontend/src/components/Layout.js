@@ -24,12 +24,14 @@ import {
   Sun,
   Moon,
   Users,
-  Bell
+  Bell,
+  MessageSquarePlus
 } from 'lucide-react';
 
 const navItems = [
   { path: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-  { path: '/assistant', label: 'Assistant IA', icon: Bot },
+  { path: '/chat', label: 'Agent IA', icon: MessageSquarePlus },
+  { path: '/assistant', label: 'Suggestions IA', icon: Bot },
   { path: '/documents', label: 'Documents', icon: FileText },
   { path: '/categories', label: 'Catégories', icon: FolderOpen },
 ];
