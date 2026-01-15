@@ -564,6 +564,8 @@ async def create_conversation(user: dict = Depends(get_current_user)):
         "updated_at": now
     }
     await db.conversations.insert_one(conversation)
+    # Remove MongoDB _id before returning
+    conversation.pop("_id", None)
     return conversation
 
 @api_router.get("/chat/conversations/{conv_id}")
