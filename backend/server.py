@@ -736,6 +736,8 @@ async def startup():
     await db.documents.create_index("category")
     await db.categories.create_index("id", unique=True)
     await db.categories.create_index("name", unique=True)
+    await db.conversations.create_index("id", unique=True)
+    await db.conversations.create_index("user_id")
     
     # Seed default categories
     default_cats = [
