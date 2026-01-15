@@ -135,21 +135,31 @@ export const AssistantPage = () => {
             <Bot className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold">Assistant IA</h1>
+            <h1 className="text-3xl font-bold">Suggestions IA</h1>
             <p className="text-muted-foreground">
               Suggestions personnalisées pour {user?.role}
             </p>
           </div>
         </div>
-        <Button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="gap-2"
-          data-testid="refresh-suggestions-btn"
-        >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          Rafraîchir
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={handleRefresh}
+            disabled={refreshing}
+            variant="outline"
+            className="gap-2"
+            data-testid="refresh-suggestions-btn"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+            Rafraîchir
+          </Button>
+          <Button asChild className="gap-2" data-testid="launch-assistant-btn">
+            <Link to="/chat">
+              <MessageSquarePlus className="w-4 h-4" />
+              Lancer l'assistant
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Role Info Card */}
