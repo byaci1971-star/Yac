@@ -512,6 +512,200 @@ async def get_dashboard_stats(user: dict = Depends(get_current_user)):
         "documents_by_category": [{"category": item["_id"], "count": item["count"]} for item in docs_by_category]
     }
 
+# ============== CHAT AI AGENT ==============
+
+# Store for active chat sessions (in production, use Redis)
+chat_sessions = {}
+
+def get_chat_instance(user_id: str, conversation_id: str) -> LlmChat:
+    """Get or create a chat instance for the user"""
+    session_key = f"{user_id}_{conversation_id}"
+    if session_key not in chat_sessions:
+        chat_sessions[session_key] = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=session_key,
+            system_message="""Tu es un assistant IA intelligent et polyvalent, spécialisé dans le domaine médical et administratif.
+
+Tu peux:
+- Répondre à toutes les questions des utilisateurs
+- Analyser des documents et fichiers
+- Fournir des conseils et recommandations
+- Aider à la rédaction de documents
+- Expliquer des concepts complexes de manière simple
+- Résumer des informations
+
+Réponds toujours en français de manière claire, professionnelle et utile. 
+Sois empathique et adapte ton ton au contexte médical/administratif.
+Si on te demande d'analyser un fichier, fournis une analyse détaillée et structurée."""
+        ).with_model("openai", "gpt-5.2")
+    return chat_sessions[session_key]
+
+@api_router.get("/chat/conversations")
+async def get_conversations(user: dict = Depends(get_current_user)):
+    """Get all conversations for the current user"""
+    conversations = await db.conversations.find(
+        {"user_id": user["id"]}, 
+        {"_id": 0}
+    ).sort("updated_at", -1).to_list(100)
+    return conversations
+
+@api_router.post("/chat/conversations")
+async def create_conversation(user: dict = Depends(get_current_user)):
+    """Create a new conversation"""
+    conv_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    conversation = {
+        "id": conv_id,
+        "user_id": user["id"],
+        "title": "Nouvelle conversation",
+        "messages": [],
+        "created_at": now,
+        "updated_at": now
+    }
+    await db.conversations.insert_one(conversation)
+    return conversation
+
+@api_router.get("/chat/conversations/{conv_id}")
+async def get_conversation(conv_id: str, user: dict = Depends(get_current_user)):
+    """Get a specific conversation"""
+    conversation = await db.conversations.find_one(
+        {"id": conv_id, "user_id": user["id"]}, 
+        {"_id": 0}
+    )
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation non trouvée")
+    return conversation
+
+@api_router.delete("/chat/conversations/{conv_id}")
+async def delete_conversation(conv_id: str, user: dict = Depends(get_current_user)):
+    """Delete a conversation"""
+    result = await db.conversations.delete_one({"id": conv_id, "user_id": user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Conversation non trouvée")
+    
+    # Clean up chat session
+    session_key = f"{user['id']}_{conv_id}"
+    if session_key in chat_sessions:
+        del chat_sessions[session_key]
+    
+    return {"message": "Conversation supprimée"}
+
+@api_router.post("/chat/conversations/{conv_id}/messages")
+async def send_message(
+    conv_id: str,
+    content: str = Form(...),
+    file: Optional[UploadFile] = File(None),
+    user: dict = Depends(get_current_user)
+):
+    """Send a message to the AI agent"""
+    # Get conversation
+    conversation = await db.conversations.find_one(
+        {"id": conv_id, "user_id": user["id"]}, 
+        {"_id": 0}
+    )
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation non trouvée")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    file_info = None
+    file_content_for_ai = ""
+    
+    # Handle file upload
+    if file:
+        file_bytes = await file.read()
+        file_info = {
+            "name": file.filename,
+            "type": file.content_type,
+            "size": len(file_bytes)
+        }
+        
+        # Process file content based on type
+        if file.content_type and file.content_type.startswith("text/"):
+            try:
+                file_content_for_ai = file_bytes.decode("utf-8")
+                file_content_for_ai = f"\n\n[Contenu du fichier '{file.filename}']\n{file_content_for_ai}\n[Fin du fichier]"
+            except:
+                file_content_for_ai = f"\n\n[Fichier joint: {file.filename} - Type: {file.content_type}]"
+        elif file.content_type == "application/json":
+            try:
+                import json
+                file_content_for_ai = file_bytes.decode("utf-8")
+                file_content_for_ai = f"\n\n[Contenu JSON du fichier '{file.filename}']\n{file_content_for_ai}\n[Fin du fichier]"
+            except:
+                file_content_for_ai = f"\n\n[Fichier JSON joint: {file.filename}]"
+        elif file.content_type and "csv" in file.content_type:
+            try:
+                file_content_for_ai = file_bytes.decode("utf-8")
+                file_content_for_ai = f"\n\n[Données CSV du fichier '{file.filename}']\n{file_content_for_ai}\n[Fin du fichier]"
+            except:
+                file_content_for_ai = f"\n\n[Fichier CSV joint: {file.filename}]"
+        else:
+            file_content_for_ai = f"\n\n[Fichier joint: {file.filename} - Type: {file.content_type} - Taille: {len(file_bytes)} octets]"
+    
+    # Create user message
+    user_message = {
+        "role": "user",
+        "content": content,
+        "file_name": file_info["name"] if file_info else None,
+        "file_type": file_info["type"] if file_info else None,
+        "timestamp": now
+    }
+    
+    # Get AI response
+    try:
+        chat = get_chat_instance(user["id"], conv_id)
+        
+        # Build context from recent documents if first message
+        context = ""
+        if len(conversation.get("messages", [])) == 0:
+            recent_docs = await db.documents.find({}, {"_id": 0}).sort("created_at", -1).limit(3).to_list(3)
+            if recent_docs:
+                docs_context = "\n".join([f"- {d['title']}: {d['content'][:200]}..." for d in recent_docs])
+                context = f"\n\n[Contexte - Documents récents de l'utilisateur]\n{docs_context}\n[Fin du contexte]"
+        
+        full_message = content + file_content_for_ai + context
+        ai_msg = UserMessage(text=full_message)
+        ai_response_text = await chat.send_message(ai_msg)
+        
+    except Exception as e:
+        logger.error(f"AI Chat error: {e}")
+        ai_response_text = "Désolé, je rencontre des difficultés techniques. Veuillez réessayer dans quelques instants."
+    
+    # Create AI message
+    ai_message = {
+        "role": "assistant",
+        "content": ai_response_text,
+        "file_name": None,
+        "file_type": None,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Update conversation
+    messages = conversation.get("messages", [])
+    messages.append(user_message)
+    messages.append(ai_message)
+    
+    # Update title if first message
+    title = conversation.get("title", "Nouvelle conversation")
+    if len(messages) == 2:
+        title = content[:50] + ("..." if len(content) > 50 else "")
+    
+    await db.conversations.update_one(
+        {"id": conv_id},
+        {"$set": {
+            "messages": messages,
+            "title": title,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {
+        "user_message": user_message,
+        "ai_message": ai_message,
+        "conversation_title": title
+    }
+
 # ============== HEALTH CHECK ==============
 
 @api_router.get("/")
