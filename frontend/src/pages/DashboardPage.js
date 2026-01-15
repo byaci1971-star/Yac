@@ -255,14 +255,14 @@ export const DashboardPage = () => {
                   <Bot className="w-6 h-6 text-primary-foreground" />
                 </div>
                 <div>
-                  <h3 className="font-semibold">Assistant IA prêt</h3>
+                  <h3 className="font-semibold">Agent IA prêt</h3>
                   <p className="text-sm text-muted-foreground">
-                    Obtenez des suggestions personnalisées basées sur vos documents
+                    Discutez avec l'assistant, posez des questions, envoyez des fichiers
                   </p>
                 </div>
               </div>
               <Button asChild>
-                <Link to="/assistant" className="gap-2">
+                <Link to="/chat" className="gap-2">
                   Lancer l'assistant
                   <ArrowRight className="w-4 h-4" />
                 </Link>
