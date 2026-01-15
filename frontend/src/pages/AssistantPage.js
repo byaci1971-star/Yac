@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { getContextSuggestions, getEnhancedSuggestions } from '../services/api';
@@ -15,7 +16,9 @@ import {
   CheckCircle,
   Lightbulb,
   Brain,
-  Zap
+  Zap,
+  MessageSquarePlus,
+  ArrowRight
 } from 'lucide-react';
 import { toast } from 'sonner';
 
